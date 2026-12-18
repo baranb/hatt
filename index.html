@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hatt</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hatt">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;height:100%;background:#0f172a;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+.sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font:700 22px -apple-system,system-ui,sans-serif}
+.sp img{width:84px;height:84px;border-radius:20px;box-shadow:0 10px 30px rgba(226,64,11,.45);animation:p 1.4s ease-in-out infinite}
+.sp p{font:400 15px -apple-system,system-ui,sans-serif;color:#94a3b8;max-width:300px;text-align:center;margin:0}
+@keyframes p{50%{transform:scale(1.07)}}
+</style>
+</head>
+<body>
+<div class="sp" id="sp"><img src="icon-180.png" alt=""><span>Hatt</span><p id="msg"></p></div>
+<script>
+(function(){
+  var EXEC='https://script.google.com/macros/s/AKfycbz4pMUoLIp2SiBith-l_Zpin5iqLYTJFcJoH_LTiwtUNF9ZwAeh_ENLWQJtTuvF0GQM/exec';
+  function read(s){var m=/[?&#]k=([A-Za-z0-9_-]+)/.exec(s||'');return m?m[1]:''}
+  var k=read(location.search)||read(location.hash),st='';
+  try{if(k)localStorage.setItem('hatt_k',k);else k=localStorage.getItem('hatt_k')||''}catch(e){}
+  if(!k){document.getElementById('msg').textContent='Hatt\u2019ı kişisel linkinle aç. Linkini yöneticinden iste.';return}
+  var f=document.createElement('iframe');
+  f.src=EXEC+'?k='+encodeURIComponent(k);
+  f.allow='clipboard-write; camera';
+  f.onload=function(){setTimeout(function(){var s=document.getElementById('sp');if(s)s.remove()},300)};
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
