@@ -12,7 +12,6 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
 <style>
 html,body{margin:0;height:100%;background:#0f172a;overflow:hidden}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
@@ -28,8 +27,11 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 (function(){
   var EXEC='https://script.google.com/macros/s/AKfycbz4pMUoLIp2SiBith-l_Zpin5iqLYTJFcJoH_LTiwtUNF9ZwAeh_ENLWQJtTuvF0GQM/exec';
   function read(s){var m=/[?&#]k=([A-Za-z0-9_-]+)/.exec(s||'');return m?m[1]:''}
-  var k=read(location.search)||read(location.hash),st='';
+  var k=read(location.search)||read(location.hash);
   try{if(k)localStorage.setItem('hatt_k',k);else k=localStorage.getItem('hatt_k')||''}catch(e){}
+  if(k){var base=location.origin+location.pathname,mf={name:'Hatt',short_name:'Hatt',start_url:base+'?k='+k,scope:base,display:'standalone',background_color:'#0f172a',theme_color:'#0f172a',icons:[{src:base+'icon-192.png',sizes:'192x192',type:'image/png'},{src:base+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+    var l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(mf));document.head.appendChild(l);
+    if(!/[?&]k=/.test(location.search))history.replaceState(null,'',base+'?k='+k)}
   if(!k){document.getElementById('msg').textContent='Hatt\u2019ı kişisel linkinle aç. Linkini yöneticinden iste.';return}
   var f=document.createElement('iframe');
   f.src=EXEC+'?k='+encodeURIComponent(k);
