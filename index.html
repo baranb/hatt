@@ -19,6 +19,11 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .sp img{width:84px;height:84px;border-radius:20px;box-shadow:0 10px 30px rgba(226,64,11,.45);animation:p 1.4s ease-in-out infinite}
 .sp p{font:400 15px -apple-system,system-ui,sans-serif;color:#94a3b8;max-width:300px;text-align:center;margin:0}
 @keyframes p{50%{transform:scale(1.07)}}
+.kur{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;background:#0f172a;color:#fff;border-radius:16px;padding:14px 44px 14px 14px;font:400 14px/1.45 -apple-system,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;max-width:520px;margin:0 auto}
+.kur img{width:42px;height:42px;border-radius:10px;flex:none}
+.kur b{display:block;font-size:15px}
+.kur button.y{margin-top:8px;background:#e2400b;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:600 14px -apple-system,system-ui,sans-serif}
+.kur .x{position:absolute;top:8px;right:8px;background:none;border:0;color:#94a3b8;font-size:22px;line-height:1;padding:4px 8px}
 </style>
 </head>
 <body>
@@ -33,11 +38,23 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
     var l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(mf));document.head.appendChild(l);
     if(!/[?&]k=/.test(location.search))history.replaceState(null,'',base+'?k='+k)}
   if(!k){document.getElementById('msg').textContent='Hatt\u2019ı kişisel linkinle aç. Linkini yöneticinden iste.';return}
-  var f=document.createElement('iframe');
-  f.src=EXEC+'?k='+encodeURIComponent(k);
-  f.allow='clipboard-write; camera';
-  f.onload=function(){setTimeout(function(){var s=document.getElementById('sp');if(s)s.remove()},300)};
-  document.body.appendChild(f);
+  function ac(){var f=document.createElement('iframe');
+    f.src=EXEC+'?k='+encodeURIComponent(k);
+    f.allow='clipboard-write; camera';
+    f.onload=function(){setTimeout(function(){var s=document.getElementById('sp');if(s)s.remove()},300)};
+    document.body.appendChild(f)}
+  if(navigator.onLine===false){document.getElementById('msg').textContent='İnternet yok. Bağlantı gelince Hatt kendiliğinden açılacak.';window.addEventListener('online',function o(){window.removeEventListener('online',o);document.getElementById('msg').textContent='';ac()})}else ac();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  /* ana ekrana ekle önerisi */
+  var tam=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  var gizli=0;try{gizli=+localStorage.getItem('hatt_kur_gizle')||0}catch(e){}
+  if(tam||Date.now()-gizli<7*864e5)return;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),olay=null;
+  function goster(icerik){var d=document.createElement('div');d.className='kur';d.innerHTML='<img src="icon-180.png" alt=""><div>'+icerik+'</div><button class="x" aria-label="Kapat">×</button>';
+    d.querySelector('.x').onclick=function(){d.remove();try{localStorage.setItem('hatt_kur_gizle',String(Date.now()))}catch(e){}};document.body.appendChild(d);return d}
+  if(ios){setTimeout(function(){goster('<b>Hatt\u2019ı ana ekrana ekle</b>Alttaki <b style="display:inline">Paylaş</b> (kare ve ok) düğmesine dokun, sonra <b style="display:inline">Ana Ekrana Ekle</b>. Hatt uygulama gibi tam ekran açılır.')},2500);return}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();olay=e;var d=goster('<b>Hatt\u2019ı telefona kur</b>Ana ekranda simgesiyle, tam ekran açılır.<br><button class="y">Kur</button>');
+    d.querySelector('.y').onclick=function(){d.remove();olay.prompt();olay.userChoice.then(function(){olay=null})}});
 })();
 </script>
 </body>
